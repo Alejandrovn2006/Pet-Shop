@@ -7,6 +7,31 @@ const submitBtn = document.getElementById('submitBtn');
 const cancelBtn = document.getElementById('cancelBtn');
 const editingId = document.getElementById('editingId');
 
+// Constante para la clave de Local Storage
+const STORAGE_KEY = 'pets_data';
+
+// Función para cargar mascotas del Local Storage
+function loadPetsFromStorage() {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+        try {
+            pets = JSON.parse(stored);
+        } catch (error) {
+            console.error('Error al cargar datos del Local Storage:', error);
+            pets = [];
+        }
+    }
+    renderPets();
+}
+
+// Función para guardar mascotas en Local Storage
+function savePetsToStorage() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pets));
+    } catch (error) {
+        console.error('Error al guardar datos en Local Storage:', error);
+    }
+}
 
 const imageUrlRegex = /\.(jpg|jpeg|png|gif)$/i;
 const petCodeRegex = /^[A-Z]{3}\d{3}$/;
@@ -191,6 +216,7 @@ function addOrUpdatePet(event) {
     }
 
     clearForm();
+    savePetsToStorage();
     renderPets();
 }
 
@@ -216,6 +242,7 @@ function editPet(id) {
 function deletePet(id) {
     if (confirm('¿Are you sure you want to get rid of this pet?')) {
         pets = pets.filter(pet => pet.id !== id);
+        savePetsToStorage();
         renderPets();
     }
 }
@@ -225,6 +252,7 @@ function toggleSold(id) {
     const index = pets.findIndex(pet => pet.id === id);
     if (index !== -1) {
         pets[index].sold = !pets[index].sold;
+        savePetsToStorage();
         renderPets();
     }
 }
@@ -232,3 +260,6 @@ function toggleSold(id) {
 
 petForm.addEventListener('submit', addOrUpdatePet);
 cancelBtn.addEventListener('click', clearForm);
+
+// Cargar mascotas al iniciar la página
+document.addEventListener('DOMContentLoaded', loadPetsFromStorage);
